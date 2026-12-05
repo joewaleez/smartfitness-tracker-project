@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="panel">
+    <h1>Workout logging</h1>
+
+    <form method="post">
+        <label>Date
+            <input type="date" name="workout_date" required>
+        </label>
+
+        <label>Workout type
+            <input name="workout_type" placeholder="Running, strength, yoga..." required>
+        </label>
+
+        <label>Duration (minutes)
+            <input type="number" name="duration_min" min="1" required>
+        </label>
+
+        <label>Notes
+            <textarea name="notes" maxlength="500"></textarea>
+        </label>
+
+        <button>Save workout</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Workout history</h2>
+
+    {% for w in workouts %}
+    <article class="record">
+        <div>
+            <b>{{ w.workout_date }} — {{ w.workout_type }}</b>
+            <p>{{ w.duration_min }} min · {{ w.notes or 'No notes' }}</p>
+        </div>
+
+        <div>
+            <a href="{{ url_for('workout.edit_workout', wid=w.workout_id) }}">Edit</a> ·
+            <a href="{{ url_for('workout.workout_exercises', wid=w.workout_id) }}">Exercises</a>
+
+            <form class="inline" method="post"
+                  action="{{ url_for('workout.delete_workout', wid=w.workout_id) }}"
+                  onsubmit="return confirm('Delete this workout?')">
+                <button class="danger">Delete</button>
+            </form>
+        </div>
+    </article>
+    {% else %}
+    <p>No workouts recorded.</p>
+    {% endfor %}
+</section>
+
+{% endblock %}

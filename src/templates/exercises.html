@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="panel">
+    <h1>Exercise details</h1>
+
+    <form method="post">
+        <label>Exercise name
+            <input name="exercise_name" required>
+        </label>
+
+        <label>Sets
+            <input type="number" min="0" name="sets">
+        </label>
+
+        <label>Repetitions
+            <input type="number" min="0" name="repetitions">
+        </label>
+
+        <label>Distance (km)
+            <input type="number" min="0" step="0.01" name="distance_km">
+        </label>
+
+        <label>Load (kg)
+            <input type="number" min="0" step="0.01" name="load_kg">
+        </label>
+
+        <button>Add exercise</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Recorded exercises</h2>
+
+    {% for x in items %}
+    <p class="history-item">
+        {{ x.exercise_name }} · sets {{ x.sets or '—' }} · reps {{ x.repetitions or '—' }} · distance {{ x.distance_km or '—' }} km · load {{ x.load_kg or '—' }} kg
+    </p>
+    {% else %}
+    <p>No exercise entries.</p>
+    {% endfor %}
+
+    <p><a href="{{ url_for('workout.workouts') }}">Back to workouts</a></p>
+</section>
+
+{% endblock %}
