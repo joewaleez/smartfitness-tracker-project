@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="panel">
+    <h1>Edit workout</h1>
+
+    <form method="post">
+        <label>Date
+            <input type="date" name="workout_date" value="{{ item.workout_date }}" required>
+        </label>
+
+        <label>Workout type
+            <input name="workout_type" value="{{ item.workout_type }}" required>
+        </label>
+
+        <label>Duration (minutes)
+            <input type="number" name="duration_min" min="1" value="{{ item.duration_min }}" required>
+        </label>
+
+        <label>Notes
+            <textarea name="notes">{{ item.notes or '' }}</textarea>
+        </label>
+
+        <button>Update</button>
+    </form>
+</section>
+
+{% endblock %}
