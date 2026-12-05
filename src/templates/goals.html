@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="panel">
+    <h1>Fitness Goals</h1>
+
+    <form method="post">
+        <label>Goal type
+            <select name="goal_type">
+                <option value="daily_calories">Daily calories</option>
+                <option value="weekly_workouts">Weekly workouts</option>
+                <option value="target_weight">Target weight (kg)</option>
+                <option value="daily_water">Daily water (ml)</option>
+            </select>
+        </label>
+
+        <label>Target value
+            <input type="number" step="0.01" min="0.01" name="target_value" required>
+        </label>
+
+        <label>Start date
+            <input type="date" name="start_date" required>
+        </label>
+
+        <label>End date (optional)
+            <input type="date" name="end_date">
+        </label>
+
+        <button>Save goal</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Saved goals</h2>
+
+    {% for g in goals %}
+    <p class="history-item">{{ g.goal_type }}: {{ g.target_value }} (from {{ g.start_date }})</p>
+    {% else %}
+    <p>No goals yet.</p>
+    {% endfor %}
+</section>
+
+{% endblock %}
