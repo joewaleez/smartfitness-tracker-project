@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="panel">
+    <h1>Daily water intake</h1>
+
+    <form method="get">
+        <label>Select date
+            <input type="date" name="date" value="{{ day }}">
+        </label>
+
+        <button>View</button>
+    </form>
+
+    <div class="big-number">{{ total }} ml</div>
+
+    <form method="post">
+        <label>Date
+            <input type="date" name="record_date" value="{{ day }}" required>
+        </label>
+
+        <label>Amount (ml)
+            <input type="number" min="1" name="amount_ml" required>
+        </label>
+
+        <button>Add water</button>
+    </form>
+</section>
+
+{% endblock %}

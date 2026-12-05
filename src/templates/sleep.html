@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="panel">
+    <h1>Sleep tracking</h1>
+
+    <form method="post">
+        <label>Sleep date
+            <input type="date" name="sleep_date" required>
+        </label>
+
+        <label>Bedtime
+            <input type="time" name="bedtime" required>
+        </label>
+
+        <label>Wake-up time
+            <input type="time" name="wake_up_time" required>
+        </label>
+
+        <button>Save sleep record</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Sleep history</h2>
+
+    {% for x in items %}
+    <p class="history-item">{{ x.sleep_date }} — {{ x.bedtime }} to {{ x.wake_up_time }} ({{ (x.duration_min / 60)|round(2) }} hours)</p>
+    {% else %}
+    <p>No sleep records.</p>
+    {% endfor %}
+</section>
+
+{% endblock %}

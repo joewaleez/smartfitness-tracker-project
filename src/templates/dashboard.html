@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Hello, {{ user.name }}</h1>
+<p class="muted">Your personal wellness overview</p>
+
+<div class="cards">
+
+    <div class="panel water">
+        <h3>Water today</h3>
+        <strong>{{ water }} ml</strong>
+        <p>{{ today }}</p>
+        <a href="{{ url_for('health.water') }}">Add water</a>
+    </div>
+
+    <div class="panel workout">
+        <h3>Recent workouts</h3>
+        <strong>{{ workouts|length }}</strong>
+        <p>Latest records</p>
+        <a href="{{ url_for('workout.workouts') }}">Manage workouts</a>
+    </div>
+
+    <div class="panel profile">
+        <h3>Profile</h3>
+        <p>Keep your personal information updated.</p>
+        <a href="{{ url_for('account.profile') }}">Open profile</a>
+    </div>
+
+</div>
+
+<div class="panel">
+    <h2>Recent workouts</h2>
+
+    {% if workouts %}
+    <ul class="workout-list">
+        {% for w in workouts %}
+        <li>{{ w.workout_date }} — {{ w.workout_type }} ({{ w.duration_min }} min)</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>No workouts recorded yet.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

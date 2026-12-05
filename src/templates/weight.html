@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="panel">
+    <h1>Weight tracking</h1>
+
+    <form method="post">
+        <label>Date
+            <input type="date" name="record_date" required>
+        </label>
+
+        <label>Weight (kg)
+            <input type="number" step="0.01" min="0.01" name="weight_kg" required>
+        </label>
+
+        <button>Save weight</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Weight history</h2>
+
+    {% for x in items %}
+    <p class="history-item">{{ x.record_date }} — {{ x.weight_kg }} kg</p>
+    {% else %}
+    <p>No weight records.</p>
+    {% endfor %}
+</section>
+
+{% endblock %}
