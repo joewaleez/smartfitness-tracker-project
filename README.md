@@ -18,7 +18,7 @@ python -m pytest
 | Member | Branch | Controllers | Models | Templates | Tests |
 |---|---|---|---|---|---|
 | 1 - Auth, Profile, Goals | `feature/joewaleez-auth-profile-goals` | `auth_controller.py`, `account_controller.py` | `user.py`, `goal.py` | `login`, `register`, `profile`, `goals` | `test_auth_profile_goals.py` |
-| 2 - Workouts, Exercises | `feature/s-saraahmed-workouts` | `workout_controller.py` | `workout.py` | `workouts`, `edit_workout`, `exercises` | `test_workouts.py` |
+| 2 - Workouts, Exercises | `feature/s-sarahahmed-workouts` | `workout_controller.py` | `workout.py` | `workouts`, `edit_workout`, `exercises` | `test_workouts.py` |
 | 3 - Weight, Water, Sleep, Dashboard | `feature/s-mohammedhassanin-boop-health-dashboard` | `health_controller.py`, `dashboard_controller.py` | `health.py` | `dashboard`, `weight`, `water`, `sleep` | `test_health_dashboard.py` |
 
 Shared files (change them only after telling the team): `src/__init__.py`,
