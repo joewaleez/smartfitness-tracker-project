@@ -23,7 +23,8 @@ def register():
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        user = User.authenticate(current_app.config["DATABASE"], request.form.get("email", ""), request.form.get("password", ""))
+        user = User.authenticate(current_app.config["DATABASE"], request.form.get("email", ""),
+                                 request.form.get("password", ""))
         if user:
             session.clear()
             session["user_id"] = user["user_id"]

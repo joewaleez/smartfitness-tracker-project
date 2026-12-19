@@ -1,28 +1,33 @@
+"""Application factory (Bonus 1B): create_app(config_name) builds an isolated Flask app per call."""
 import os
 from flask import Flask
-from src.models.database import init_db
-from src.controllers.auth_controller import auth_bp
-from src.controllers.account_controller import account_bp
-from src.controllers.workout_controller import workout_bp
-from src.controllers.health_controller import health_bp
-from src.controllers.dashboard_controller import dashboard_bp
-from src.controllers.nutrition_controller import nutrition_bp
-from src.controllers.progress_controller import progress_bp
+from src.config import CONFIG_MAP
+from src.database.manager import DatabaseManager
 
 
-def create_app(test_config=None):
+def create_app(config_name=None, test_config=None):
+    # Backwards compatible with create_app({...overrides...}), which means "testing configuration".
+    if isinstance(config_name, dict):
+        test_config, config_name = config_name, "testing"
+    name = config_name or os.environ.get("FLASK_CONFIG", "development")
+    if name not in CONFIG_MAP:
+        raise ValueError(f"Unknown configuration '{name}'. Use one of: {', '.join(CONFIG_MAP)}")
+    cfg = CONFIG_MAP[name]
+
     app = Flask(__name__, instance_relative_config=True)
-    app.config.from_mapping(
-        SECRET_KEY=os.environ.get("SECRET_KEY", "change-this-development-key"),
-        DATABASE=os.environ.get("DATABASE_PATH", os.path.join(app.instance_path, "health_tracker.db")),
-        MAIL_OUTBOX=[],
-        SESSION_COOKIE_HTTPONLY=True,
-        SESSION_COOKIE_SAMESITE="Lax",
-    )
+    app.config.from_object(cfg)
+    if not app.config.get("DATABASE"):
+        env_path = os.environ.get("DATABASE_PATH") if cfg.USE_ENV_DATABASE else None
+        app.config["DATABASE"] = env_path or os.path.join(app.instance_path, cfg.DB_FILENAME)
     if test_config:
         app.config.update(test_config)
+    app.config["MAIL_OUTBOX"] = []
+    app.config["CONFIG_NAME"] = name
+    cfg.init_app(app)
+
     os.makedirs(app.instance_path, exist_ok=True)
-    init_db(app.config["DATABASE"])
-    for bp in (auth_bp, account_bp, workout_bp, health_bp, dashboard_bp, nutrition_bp, progress_bp):
-        app.register_blueprint(bp)
+    DatabaseManager.instance().init_schema(app.config["DATABASE"])
+
+    from src.controllers import register_blueprints
+    register_blueprints(app)
     return app
