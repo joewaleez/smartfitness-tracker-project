@@ -1,3 +1,4 @@
+from contextlib import closing
 # Password reset tests (FR-05)
 import sqlite3
 
@@ -39,7 +40,7 @@ def test_reset_token_is_single_use_and_stored_hashed(client):
     client.post('/logout')
     client.post('/forgot-password', data={'email': 'once@example.com'})
     token = _last_link(client).rsplit('/', 1)[-1]
-    with sqlite3.connect(client.application.config['DATABASE']) as c:
+    with closing(sqlite3.connect(client.application.config['DATABASE'])) as c:
         stored = c.execute("SELECT token_hash FROM password_reset_tokens").fetchone()[0]
     assert stored != token and len(stored) == 64  # only the SHA-256 hash is persisted
     client.post(f'/reset-password/{token}', data={'password': 'firstnewpass', 'confirm_password': 'firstnewpass'})
@@ -53,8 +54,9 @@ def test_expired_reset_token_is_rejected(client):
     client.post('/logout')
     client.post('/forgot-password', data={'email': 'late@example.com'})
     token = _last_link(client).rsplit('/', 1)[-1]
-    with sqlite3.connect(client.application.config['DATABASE']) as c:
+    with closing(sqlite3.connect(client.application.config['DATABASE'])) as c:
         c.execute("UPDATE password_reset_tokens SET expires_at='2000-01-01T00:00:00'")
+        c.commit()
     r = client.post(f'/reset-password/{token}', data={'password': 'latenewpass', 'confirm_password': 'latenewpass'},
                     follow_redirects=True)
     assert b'invalid or has expired' in r.data
