@@ -20,6 +20,8 @@
             <a href="{{ url_for('health.weight') }}" class="{{ 'active' if request.endpoint == 'health.weight' }}">Weight</a>
             <a href="{{ url_for('health.water') }}" class="{{ 'active' if request.endpoint == 'health.water' }}">Water</a>
             <a href="{{ url_for('health.sleep') }}" class="{{ 'active' if request.endpoint == 'health.sleep' }}">Sleep</a>
+            <a href="{{ url_for('nutrition.summary') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('nutrition.') }}">Meals</a>
+            <a href="{{ url_for('progress.progress_view') }}" class="{{ 'active' if request.endpoint == 'progress.progress_view' }}">Progress</a>
 
             <form class="inline" method="post" action="{{ url_for('auth.logout') }}">
                 <button>Logout</button>

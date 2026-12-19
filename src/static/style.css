@@ -289,3 +289,102 @@ button.danger:hover {
         margin-top: 12px;
     }
 }
+
+/* ===== Phase 5 additions: layout, status, charts, responsive ===== */
+.grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.plain-list {
+    margin: 6px 0 0;
+    padding-left: 18px;
+}
+
+.compact {
+    display: inline-block;
+    margin-right: 8px;
+}
+
+.empty-state {
+    padding: 14px;
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+}
+
+.status {
+    font-weight: 600;
+    padding: 10px 12px;
+    border-radius: 8px;
+}
+.status-below { background: #e0f2fe; color: #075985; }
+.status-at    { background: var(--primary-light); color: var(--primary-dark); }
+.status-above { background: #ffedd5; color: #9a3412; }
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.tabs a {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    text-decoration: none;
+}
+.tabs a.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.bar-row {
+    display: grid;
+    grid-template-columns: minmax(90px, 120px) 1fr minmax(120px, 170px);
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+.bar-track {
+    background: var(--bg);
+    border-radius: 6px;
+    height: 14px;
+    overflow: hidden;
+}
+.bar-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 6px;
+}
+.bar-fill.workouts { background: var(--accent); }
+.bar-fill.calories { background: var(--blue); }
+.bar-value {
+    white-space: nowrap;
+    color: var(--muted);
+}
+
+img, table {
+    max-width: 100%;
+}
+
+@media (max-width: 640px) {
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+    .bar-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+    .bar-value {
+        white-space: normal;
+    }
+}
