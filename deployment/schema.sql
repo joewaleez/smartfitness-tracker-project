@@ -1,4 +1,3 @@
-
 PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS users (
  user_id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL CHECK(length(name)<=100),
@@ -53,6 +52,23 @@ CREATE TABLE IF NOT EXISTS sleep_records (
  record_id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
  sleep_date TEXT NOT NULL, bedtime TEXT NOT NULL, wake_up_time TEXT NOT NULL, duration_min INTEGER NOT NULL CHECK(duration_min>0)
 );
+CREATE TABLE IF NOT EXISTS workout_routines (
+ routine_id INTEGER PRIMARY KEY AUTOINCREMENT,
+ user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+ routine_name TEXT NOT NULL CHECK(length(routine_name) BETWEEN 1 AND 100),
+ description TEXT CHECK(description IS NULL OR length(description)<=500),
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS routine_exercises (
+ routine_exercise_id INTEGER PRIMARY KEY AUTOINCREMENT,
+ routine_id INTEGER NOT NULL REFERENCES workout_routines(routine_id) ON DELETE CASCADE,
+ exercise_name TEXT NOT NULL,
+ sets INTEGER CHECK(sets IS NULL OR sets>=0),
+ repetitions INTEGER CHECK(repetitions IS NULL OR repetitions>=0),
+ distance_km REAL CHECK(distance_km IS NULL OR distance_km>=0),
+ load_kg REAL CHECK(load_kg IS NULL OR load_kg>=0)
+);
+CREATE INDEX IF NOT EXISTS idx_routines_user ON workout_routines(user_id);
 CREATE INDEX IF NOT EXISTS idx_workouts_user_date ON workouts(user_id, workout_date);
 CREATE INDEX IF NOT EXISTS idx_weights_user_date ON weight_records(user_id, record_date);
 CREATE INDEX IF NOT EXISTS idx_water_user_date ON water_intake_records(user_id, record_date);
