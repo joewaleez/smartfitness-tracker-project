@@ -23,3 +23,12 @@ def test_goal(logged_in_client):
 def test_protected_pages_redirect(client):
     r=client.get('/dashboard')
     assert r.status_code==302
+
+def test_goal_update_changes_target(logged_in_client, app):
+    # FR-06 'create and update': the target value and end date of an existing goal can be changed
+    logged_in_client.post('/goals',data={'goal_type':'daily_water','target_value':'2000','start_date':'2026-12-01'})
+    r=logged_in_client.post('/goals/1/update',data={'target_value':'2500','end_date':'2026-12-31'},follow_redirects=True)
+    assert b'Goal updated' in r.data and b'2500.0' in r.data
+    r=logged_in_client.post('/goals/1/update',data={'target_value':'-1'},follow_redirects=True)
+    assert b'Target must be a positive number' in r.data
+
