@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="panel">
+    <h1>Progress charts</h1>
+
+    <nav class="tabs">
+        {% for key, (label, unit) in charts.items() %}
+        <a href="{{ url_for('progress.progress_view', chart=key, start=start, end=end) }}"
+           class="{{ 'active' if chart == key }}">{{ label }}</a>
+        {% endfor %}
+    </nav>
+
+    <form method="get" class="grid-2">
+        <input type="hidden" name="chart" value="{{ chart }}">
+        <label>From
+            <input type="date" name="start" value="{{ start }}" required>
+        </label>
+        <label>To
+            <input type="date" name="end" value="{{ end }}" required>
+        </label>
+        <button>Show range</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>{{ title }}</h2>
+    <p class="muted">Unit: {{ unit }} · Range {{ start }} to {{ end }}</p>
+
+    {% if error %}
+        <p class="empty-state">{{ error }}</p>
+    {% elif not enough_data %}
+        <p class="empty-state">Not enough data yet for this chart. Record at least two entries in this range to see a trend.</p>
+    {% else %}
+        <div class="bar-chart" role="img" aria-label="{{ title }}">
+        {% for s in series %}
+            <div class="bar-row">
+                <span class="bar-label">{{ s.label }}</span>
+                <div class="bar-track">
+                    <div class="bar-fill {{ chart }}" style="width: {{ (s.value / peak * 100)|round(1) }}%"></div>
+                </div>
+                <span class="bar-value">
+                    {{ s.value|round(1) if chart != 'workouts' else s.value|int }} {{ unit }}
+                    {% if chart == 'calories' and s.target %}/ {{ s.target|round|int }} target{% endif %}
+                </span>
+            </div>
+        {% endfor %}
+        </div>
+    {% endif %}
+</section>
+
+{% endblock %}
