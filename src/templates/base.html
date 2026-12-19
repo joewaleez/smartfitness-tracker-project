@@ -22,6 +22,10 @@
             <a href="{{ url_for('health.sleep') }}" class="{{ 'active' if request.endpoint == 'health.sleep' }}">Sleep</a>
             <a href="{{ url_for('nutrition.summary') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('nutrition.') }}">Meals</a>
             <a href="{{ url_for('progress.progress_view') }}" class="{{ 'active' if request.endpoint == 'progress.progress_view' }}">Progress</a>
+            <a href="{{ url_for('routine.routines') }}">Routines</a>
+            <a href="{{ url_for('routine.personal_records') }}">Records</a>
+            <a href="{{ url_for('insights.weekly_summary') }}">Weekly</a>
+            <a href="{{ url_for('export.export_data') }}">Export CSV</a>
 
             <form class="inline" method="post" action="{{ url_for('auth.logout') }}">
                 <button>Logout</button>

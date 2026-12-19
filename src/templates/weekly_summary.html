@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Weekly Activity Summary</h1>
+<p>{{ start.isoformat() }} to {{ end.isoformat() }}</p>
+<div class="cards">
+  <article class="panel"><h2>{{ data.sessions }}</h2><p>Workout sessions</p></article>
+  <article class="panel"><h2>{{ data.minutes }}</h2><p>Workout minutes</p></article>
+  <article class="panel"><h2>{{ '%.0f'|format(data.calories) }}</h2><p>Calories logged</p></article>
+  <article class="panel"><h2>{{ data.water_ml }}</h2><p>Water (ml)</p></article>
+  <article class="panel"><h2>{{ data.sleep_hours }}</h2><p>Sleep hours</p></article>
+</div>
+<p>This summary covers the last seven calendar days, including today.</p>
+{% endblock %}

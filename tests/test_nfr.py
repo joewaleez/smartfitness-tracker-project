@@ -1,3 +1,4 @@
+from contextlib import closing
 # Non-functional requirement verification (NFR-01, NFR-02, NFR-04, NFR-05). See docs/FinalReport for the test protocol.
 import sqlite3
 import time
@@ -23,7 +24,7 @@ def test_nfr01_daily_summary_loads_within_two_seconds(logged_in_client, app):
 
 def test_nfr02_passwords_are_hashed(logged_in_client, app):
     # NFR-02: no plaintext password in the database and a salted hashing function is used
-    with sqlite3.connect(app.config['DATABASE']) as c:
+    with closing(sqlite3.connect(app.config['DATABASE'])) as c:
         stored = c.execute("SELECT password_hash FROM users").fetchone()[0]
     assert 'password123' not in stored
     assert stored.startswith(('scrypt:', 'pbkdf2:'))
@@ -37,14 +38,14 @@ def test_nfr02_users_cannot_access_each_others_records(client, app):
     client.post('/weight', data={'record_date': '2026-12-01', 'weight_kg': '70'})
     client.post('/logout')
     client.post('/register', data={'name': 'Intruder', 'email': 'intruder@example.com', 'password': 'password123'})
-    with sqlite3.connect(app.config['DATABASE']) as c:
+    with closing(sqlite3.connect(app.config['DATABASE'])) as c:
         meal_id = c.execute("SELECT meal_id FROM meals").fetchone()[0]
     assert client.get(f'/nutrition/{meal_id}').status_code == 404
     assert client.get('/workouts/1/edit').status_code == 404
     assert client.post('/workouts/1/delete').status_code == 404
     assert client.post(f'/nutrition/{meal_id}/delete').status_code == 404
     assert b'70.0 kg' not in client.get('/weight').data
-    with sqlite3.connect(app.config['DATABASE']) as c:
+    with closing(sqlite3.connect(app.config['DATABASE'])) as c:
         assert c.execute("SELECT COUNT(*) FROM workouts").fetchone()[0] == 1
         assert c.execute("SELECT COUNT(*) FROM meals").fetchone()[0] == 1
 
@@ -56,7 +57,7 @@ def test_nfr04_invalid_records_are_never_persisted(logged_in_client, app):
     logged_in_client.post('/weight', data={'record_date': '2026-12-01', 'weight_kg': '0'})
     logged_in_client.post('/sleep', data={'sleep_date': '2026-12-01', 'bedtime': 'bad', 'wake_up_time': '07:00'})
     logged_in_client.post('/nutrition', data={'meal_date': '', 'meal_type': 'lunch', 'food_id': ['12'], 'quantity': ['1']})
-    with sqlite3.connect(db) as c:
+    with closing(sqlite3.connect(db)) as c:
         for table in ('workouts', 'weight_records', 'sleep_records', 'meals', 'meal_items'):
             assert c.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0, table
 

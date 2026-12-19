@@ -388,3 +388,13 @@ img, table {
         white-space: normal;
     }
 }
+
+/* Phase 5 bonus additions */
+.panel { background: #fff; border: 1px solid #dce3ea; border-radius: 10px; padding: 1rem; margin: 1rem 0; }
+.form-grid, .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; }
+.panel label { display: block; margin: .5rem 0; }
+.panel input, .panel textarea { display: block; width: 100%; box-sizing: border-box; }
+.secondary { background: #5b6470; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+th, td { border: 1px solid #dce3ea; padding: .6rem; text-align: left; }
+@media (max-width: 640px) { nav { flex-wrap: wrap; } table { display: block; overflow-x: auto; } }
