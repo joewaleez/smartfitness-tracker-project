@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="panel">
+    <h1>{{ meal.meal_type|capitalize }} on {{ meal.meal_date }}</h1>
+    <div class="big-number">{{ meal.total_calories|round(1) }} kcal</div>
+    <p class="muted">Meal total is the sum of its items.</p>
+
+    {% for it in meal['items'] %}
+    <article class="record">
+        <div>
+            <b>{{ it.name }}</b>
+            <p>{{ it.calories_per_serving|round|int }} kcal per {{ it.serving_description }} · {{ it.calculated_calories|round(1) }} kcal in this meal</p>
+        </div>
+        <div>
+            <form class="inline" method="post" action="{{ url_for('nutrition.update_item', item_id=it.meal_item_id) }}">
+                <label class="compact">Servings
+                    <input type="number" name="quantity" min="0.1" step="0.1" value="{{ it.quantity }}" required>
+                </label>
+                <button>Update</button>
+            </form>
+            <form class="inline" method="post" action="{{ url_for('nutrition.delete_item', item_id=it.meal_item_id) }}">
+                <button class="danger">Remove</button>
+            </form>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+
+<section class="panel">
+    <h2>Add a food item</h2>
+    <form method="post" action="{{ url_for('nutrition.add_item', meal_id=meal.meal_id) }}">
+        <div class="grid-2">
+            <label>Food item
+                <select name="food_id" required>
+                    {% for f in foods %}
+                    <option value="{{ f.food_id }}">{{ f.name }} ({{ f.calories_per_serving|round|int }} kcal, {{ f.serving_description }})</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Servings
+                <input type="number" name="quantity" min="0.1" step="0.1" required>
+            </label>
+        </div>
+        <button>Add item</button>
+    </form>
+
+    <p><a href="{{ url_for('nutrition.summary', date=meal.meal_date) }}">Back to daily summary</a></p>
+</section>
+
+<section class="panel">
+    <form method="post" action="{{ url_for('nutrition.delete_meal', meal_id=meal.meal_id) }}"
+          onsubmit="return confirm('Delete this whole meal?')">
+        <button class="danger">Delete meal</button>
+    </form>
+</section>
+
+{% endblock %}
