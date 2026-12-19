@@ -1,0 +1,19 @@
+Smart Health & Fitness Tracker — Local Coverage Evidence
+Run date: 19 December 2026
+Environment: Python 3.13.5, Flask 3.1.2, pytest 8.4.2, pytest-cov 7.1.0, coverage 7.18.0
+Command: pytest --cov=src --cov-report=term-missing --cov-fail-under=80 -q
+
+Result: 46 passed in 8.15 seconds.
+Total source statements: 999
+Total coverage: 93.29%
+Required threshold: 80% — PASS
+
+Coverage by area:
+- Controllers: 87% to 100% (all controllers exceed 80%)
+- Repositories: 81% to 100% (all repositories exceed 80%)
+- Database repository: 100%
+- Export repository: 100%
+- Insights repository: 100%
+- Workout repository: 100%
+
+The local coverage gate passed. GitHub Actions is configured to rerun the same pytest-cov threshold on push and pull request. The screenshot of the GitHub Actions run must be captured after the team pushes the bonus branches; this local text output is not a substitute for that screenshot.

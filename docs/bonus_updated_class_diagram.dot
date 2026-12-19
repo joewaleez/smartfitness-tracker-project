@@ -1,0 +1,21 @@
+
+digraph G {
+ rankdir=LR; graph [fontname="Arial", labelloc="t", label="Updated MVC / Repository Class Diagram", fontsize=18];
+ node [shape=record,fontname="Arial"];
+ Browser [label="{Browser|HTTP request}"];
+ AppFactory [label="{ApplicationFactory|create_app(config_name)}"];
+ RoutineController [label="{RoutineBlueprint|create / list / start routines\\lpersonal records\\l}"];
+ InsightsController [label="{InsightsBlueprint|weekly_summary()}"];
+ ExportController [label="{ExportBlueprint|export_data()}"];
+ Model [label="{Model Facades|src/models/*\\lstable domain API\\l}"];
+ Repositories [label="{Repositories|User / Goal / Workout / Health\\lMeal / Progress / Routine / Insights / Export\\l}"];
+ DB [label="{DatabaseManager (Singleton)|connect(path)}"];
+ SQLite [label="{SQLite Database|users / goals / workouts\\lworkout_routines / routine_exercises\\lmeals / health records / ...}"];
+ Strategy [label="{CalorieStatusStrategy (Strategy)|classify(total,target)}"];
+ Adapter [label="{CsvExportAdapter (Adapter)|response(filename,sections)}"];
+ Browser -> AppFactory -> RoutineController -> Model -> Repositories -> DB -> SQLite;
+ InsightsController -> Model;
+ ExportController -> Model;
+ ExportController -> Adapter;
+ Model -> Strategy;
+}
