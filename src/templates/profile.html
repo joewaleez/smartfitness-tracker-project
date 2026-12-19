@@ -27,6 +27,8 @@
 
         <button>Save profile</button>
     </form>
+
+    <p class="muted">BMI: {% if bmi %}<strong>{{ bmi }}</strong> (from your latest weight and height){% else %}not available. Add a height here and a weight on the Weight page.{% endif %}</p>
 </section>
 
 {% endblock %}
