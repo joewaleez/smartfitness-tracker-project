@@ -3,7 +3,8 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    DATABASE_PATH=/app/instance/health_tracker.db
+    DATABASE_PATH=/app/instance/health_tracker.db \
+    FLASK_CONFIG=production
 
 WORKDIR /app
 

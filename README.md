@@ -1,75 +1,56 @@
-# Smart Health & Fitness Tracker
+# Smart Health & Fitness Tracker (final delivery plus bonus)
 
-CSAI 203 - Introduction to Software Engineering (Fall 2026), Zewail City.
+Team: [team number] - [member names and IDs]. Course: CSAI 203, Fall 2026.
 
-**Team members:** Yousuf Waleed, Mohammed Hossam, Sara Ehab (add IDs and team number before submission)
+A Flask web application where users log workouts, meals and body metrics, set goals, see progress charts, and share
+workout routines. It follows the Model-View-Controller pattern and stores data in SQLite.
 
-A Flask web application that helps users log workouts, meals and calories, track body weight, water intake and sleep, set goals, and view progress charts. The application follows the Model-View-Controller (MVC) pattern and uses SQLite.
+## What is in this version
+- The 20 functional requirements of the SRS (FR-01 to FR-20) and 5 non-functional requirements.
+- **Bonus 1**: application factory with Development, Testing and Production configurations (1B), domain-based blueprint
+  packages (1A), a repository layer that holds all SQL (1C), and the Singleton, Adapter and Strategy patterns (1D).
+- **Bonus 2** (SRS v2): FR-21 workout routines, FR-22 share a routine by link, FR-23 log a workout from a routine,
+  FR-24 weekly summary report, FR-25 CSV export.
+- **Bonus 3**: end-to-end HTTP tests with `app.test_client()` and a CI gate of at least 80% coverage on controllers and repositories.
 
-## Features (20 of 20 functional requirements, 5 non-functional requirements)
-
-Account and profile: register, login, logout, password reset (FR-01 to FR-05), profile with BMI (FR-04).
-Goals: create and update daily calorie, weekly workout, target weight and daily water goals (FR-06).
-Workouts: create, edit, delete, history and exercise details (FR-07 to FR-11).
-Nutrition: log meals from a food catalogue, edit meal items, calculate calories, daily summary and goal comparison (FR-12 to FR-16).
-Health tracking: body weight (FR-17), water with remaining amount to goal (FR-19), sleep including midnight crossing (FR-20).
-Progress: weight, workout frequency and calorie-vs-target charts with empty states (FR-18).
+## Structure
+```
+src/__init__.py            create_app(config_name) factory
+src/config.py              Development / Testing / Production configuration
+src/database/              DatabaseManager (Singleton) and the schema
+src/repositories/          Repository layer: every SQL statement lives here
+src/models/                Model layer: validation and business rules (adapters.py, strategies.py)
+src/controllers/<domain>/  One blueprint package per feature area (auth, account, workout, health, dashboard,
+                           nutrition, progress, routines, reports)
+src/templates, src/static  View layer
+tests/                     Unit tests, plus tests/integration/ (HTTP tests with the Flask test client)
+deployment/                schema.sql and seed_data.sql (generated from src/database/schema.py)
+docs/bonus/                Notes for the bonus documents and the team split
+```
 
 ## Run locally
-
-Requires Python 3.10 or newer.
-
-```bash
+```
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+.venv\Scripts\activate            (Linux/Mac: source .venv/bin/activate)
 pip install -r requirements-dev.txt
-cp .env.example .env               # then edit SECRET_KEY
-python run.py                      # open http://127.0.0.1:5000
+copy .env.example .env            (Linux/Mac: cp .env.example .env)   then set SECRET_KEY
+python run.py                     http://127.0.0.1:5000  (development configuration)
 ```
 
 ## Run with Docker
-
-```bash
+The image uses the **production** configuration, which refuses to start with the default secret key.
+```
 docker build -t smart-health-tracker .
-docker run -p 8000:8000 --env-file .env -v "$(pwd)/instance:/app/instance" smart-health-tracker
+docker run -p 8000:8000 --env-file .env -v "${PWD}/instance:/app/instance" smart-health-tracker
 ```
+(Use `$(pwd)` instead of `${PWD}` on Linux/Mac.) Open http://127.0.0.1:8000.
 
-Open http://127.0.0.1:8000. The volume keeps the SQLite database between container restarts.
-
-## Run the tests
-
-```bash
-pytest                          # all automated tests
-pytest --cov=src                # with coverage
+## Tests and coverage
 ```
-
-## Password reset
-
-No email service is configured. When a reset is requested, the message with the reset link is written to the server log and kept in the in-memory outbox (`app.config["MAIL_OUTBOX"]`). Replace `OutboxMailer.send` in `src/models/mailer.py` with a real mail sender for production.
-
-## Structure (MVC)
-
-- Model: `src/models/` (database access, validation, business rules and calculations)
-- View: `src/templates/`, `src/static/`
-- Controller: `src/controllers/` (Flask blueprints that handle requests)
-- Application factory: `src/__init__.py` (`create_app`)
-- Tests: `tests/` (unit tests and NFR checks)
-- Docs: `docs/` (SRS, design document, implementation report, final report)
-- Deployment: `deployment/` (schema and seed data), `Dockerfile`, `.github/workflows/ci.yml`
-
-## Work split (one branch per member)
-
-| Member | Branch | Controllers | Models | Templates | Tests |
-|---|---|---|---|---|---|
-| Member 1 - Auth, Profile, Goals, Password reset | `feature/member1-auth-profile-goals` | `auth_controller.py`, `account_controller.py` | `user.py`, `goal.py`, `mailer.py` | `login`, `register`, `forgot_password`, `reset_password`, `profile`, `goals` | `test_auth_profile_goals.py`, `test_password_reset.py` |
-| Member 2 - Workouts, Meals, Progress | `feature/member2-workouts` | `workout_controller.py`, `nutrition_controller.py`, `progress_controller.py` | `workout.py`, `meal.py`, `progress.py` | `workouts`, `edit_workout`, `exercises`, `nutrition`, `meal_detail`, `progress` | `test_workouts.py`, `test_nutrition.py`, `test_progress.py` |
-| Member 3 - Weight, Water, Sleep, Dashboard, NFR | `feature/member3-health-dashboard` | `health_controller.py`, `dashboard_controller.py` | `health.py` | `dashboard`, `weight`, `water`, `sleep` | `test_health_dashboard.py`, `test_nfr.py` |
-
-Shared files (change them only after telling the team): `src/__init__.py`, `src/controllers/helpers.py`, `src/models/database.py`, `src/templates/base.html`, `src/static/style.css`, `tests/conftest.py`.
+pytest                                                    all tests
+pytest --cov=src/controllers --cov=src/repositories --cov-fail-under=80
+```
+GitHub Actions runs the coverage gate and then builds and smoke-tests the Docker image on every push and pull request.
 
 ## Documents
-
-- `docs/software_srs.docx` - Software Requirements Specification (Phase 2)
-- `docs/Smart_Health_Fitness_Tracker_Design_Document_phase3.docx` - Design document (Phase 3)
-- `docs/Phase4_Implementation_Report.pdf` - Core functionality report (Phase 4)
-- `docs/FinalReport.pdf` - Testing, user and technical documentation (Phase 5)
+See `docs/` for the SRS, design document and reports, and `docs/bonus/` for the bonus notes.
