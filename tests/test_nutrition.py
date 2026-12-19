@@ -1,3 +1,4 @@
+from contextlib import closing
 # Nutrition tests (FR-12 to FR-16): meal logging, calorie calculation, item editing, daily summary, goal comparison
 import sqlite3
 from src.models import meal, goal
@@ -6,7 +7,7 @@ CHICKEN, RICE, BANANA = 6, 2, 12   # food_ids from the seed catalogue (see datab
 
 
 def _count(db_path, table):
-    with sqlite3.connect(db_path) as c:
+    with closing(sqlite3.connect(db_path)) as c:
         return c.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
 
 
@@ -97,11 +98,11 @@ def test_meal_edit_flow_over_http(logged_in_client, app):
     # FR-13 through the UI: add an item, change its servings, remove it, then delete the meal
     logged_in_client.post('/nutrition', data={'meal_date': '2026-12-06', 'meal_type': 'breakfast',
                                               'food_id': ['1'], 'quantity': ['1']})
-    with sqlite3.connect(app.config['DATABASE']) as c:
+    with closing(sqlite3.connect(app.config['DATABASE'])) as c:
         mid = c.execute("SELECT meal_id FROM meals").fetchone()[0]
     r = logged_in_client.post(f'/nutrition/{mid}/items', data={'food_id': str(BANANA), 'quantity': '2'}, follow_redirects=True)
     assert b'Food item added' in r.data and b'288.0 kcal' in r.data  # 1 x 78 egg + 2 x 105 banana
-    with sqlite3.connect(app.config['DATABASE']) as c:
+    with closing(sqlite3.connect(app.config['DATABASE'])) as c:
         item_id = c.execute("SELECT meal_item_id FROM meal_items WHERE food_id=1").fetchone()[0]
     r = logged_in_client.post(f'/nutrition/items/{item_id}/update', data={'quantity': '3'}, follow_redirects=True)
     assert b'Quantity updated' in r.data and b'444.0 kcal' in r.data  # 3 x 78 egg + 2 x 105 banana
