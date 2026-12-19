@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import contextmanager
 from pathlib import Path
 
 SCHEMA = """
@@ -62,13 +63,48 @@ CREATE INDEX IF NOT EXISTS idx_water_user_date ON water_intake_records(user_id, 
 CREATE INDEX IF NOT EXISTS idx_sleep_user_date ON sleep_records(user_id, sleep_date);
 """
 
+@contextmanager
 def get_db(path):
+    """Yield a connection, commit on success, roll back on error, always close."""
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
-    return conn
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+# Reference calorie values (approximate, per serving). Used as the food catalogue for FR-12 to FR-14.
+SEED_FOODS = [
+    ("Boiled egg", 78, "1 large egg"),
+    ("Cooked white rice", 205, "1 cup (158 g)"),
+    ("Cooked pasta", 220, "1 cup (140 g)"),
+    ("Whole wheat bread", 80, "1 slice (28 g)"),
+    ("Oatmeal, cooked", 166, "1 cup (234 g)"),
+    ("Grilled chicken breast", 165, "100 g"),
+    ("Cooked salmon", 206, "100 g"),
+    ("Lentil soup", 230, "1 cup (240 g)"),
+    ("Falafel", 333, "100 g"),
+    ("Plain Greek yogurt", 100, "170 g container"),
+    ("Whole milk", 149, "1 cup (244 ml)"),
+    ("Banana", 105, "1 medium"),
+    ("Apple", 95, "1 medium"),
+    ("Broccoli, cooked", 55, "1 cup (156 g)"),
+    ("Olive oil", 119, "1 tbsp (13.5 g)"),
+    ("Almonds", 164, "28 g (about 23 nuts)"),
+]
+
+def seed_food_items(db):
+    """Insert the reference food catalogue once (only when the table is empty)."""
+    if db.execute("SELECT COUNT(*) FROM food_items").fetchone()[0] == 0:
+        db.executemany("INSERT INTO food_items(name,calories_per_serving,serving_description) VALUES(?,?,?)", SEED_FOODS)
 
 def init_db(path):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     with get_db(path) as db:
         db.executescript(SCHEMA)
+        seed_food_items(db)
