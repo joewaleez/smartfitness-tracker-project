@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="panel">
+    <h1>Log a meal</h1>
+    <p class="muted">Pick a food from the catalogue and enter how many servings you ate. Calories are calculated automatically.</p>
+
+    <form method="post">
+        <div class="grid-2">
+            <label>Date
+                <input type="date" name="meal_date" value="{{ day }}" required>
+            </label>
+
+            <label>Meal category
+                <select name="meal_type" required>
+                    {% for t in meal_types %}
+                    <option value="{{ t }}">{{ t|capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        </div>
+
+        <p class="muted">Food items (servings). Leave unused rows empty.</p>
+        {% for i in range(5) %}
+        <div class="grid-2">
+            <label>Food item
+                <select name="food_id">
+                    <option value="">-- choose --</option>
+                    {% for f in foods %}
+                    <option value="{{ f.food_id }}">{{ f.name }} ({{ f.calories_per_serving|round|int }} kcal, {{ f.serving_description }})</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>Servings
+                <input type="number" name="quantity" min="0.1" step="0.1">
+            </label>
+        </div>
+        {% endfor %}
+
+        <button>Save meal</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Daily calorie summary</h2>
+
+    <form method="get">
+        <label>Select date
+            <input type="date" name="date" value="{{ day }}">
+        </label>
+        <button>View</button>
+    </form>
+
+    <div class="big-number">{{ data.total_calories|round(1) }} kcal</div>
+
+    {% if comparison %}
+        <p class="status status-{{ comparison.status }}">
+            {% if comparison.status == 'below' %}
+                {{ (-comparison.difference)|round(1) }} kcal below your daily target of {{ comparison.target|round|int }} kcal.
+            {% elif comparison.status == 'at' %}
+                On target: your intake matches your daily target of {{ comparison.target|round|int }} kcal.
+            {% else %}
+                {{ comparison.difference|round(1) }} kcal above your daily target of {{ comparison.target|round|int }} kcal.
+            {% endif %}
+        </p>
+    {% elif goal_set %}
+        <p class="muted">Comparison unavailable.</p>
+    {% else %}
+        <p class="muted">No daily calorie target set. <a href="{{ url_for('account.goals') }}">Set a daily calories goal</a> to compare your intake.</p>
+    {% endif %}
+
+    {% for m in data['meals'] %}
+    <article class="record">
+        <div>
+            <b>{{ m.meal_type|capitalize }} — {{ m.total_calories|round(1) }} kcal</b>
+            <ul class="plain-list">
+                {% for it in m['items'] %}
+                <li>{{ it.name }} × {{ it.quantity }} ({{ it.serving_description }}) — {{ it.calculated_calories|round(1) }} kcal</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div>
+            <a href="{{ url_for('nutrition.meal_detail', meal_id=m.meal_id) }}">Open meal</a>
+        </div>
+    </article>
+    {% else %}
+    <p class="empty-state">No meals recorded for {{ day }}. Your total is 0 kcal.</p>
+    {% endfor %}
+</section>
+
+{% endblock %}
