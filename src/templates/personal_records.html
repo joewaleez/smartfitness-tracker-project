@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Exercise Personal Records</h1>
+<p>Your best recorded values are calculated from your own workout history.</p>
+<table><thead><tr><th>Exercise</th><th>Max load (kg)</th><th>Max distance (km)</th><th>Max reps</th></tr></thead>
+<tbody>{% for item in records %}<tr><td>{{ item.exercise_name }}</td><td>{{ item.max_load_kg if item.max_load_kg is not none else '—' }}</td><td>{{ item.max_distance_km if item.max_distance_km is not none else '—' }}</td><td>{{ item.max_repetitions if item.max_repetitions is not none else '—' }}</td></tr>{% else %}<tr><td colspan="4">No exercise data yet. Add exercises to your workouts first.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}
