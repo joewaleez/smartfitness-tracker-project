@@ -28,6 +28,24 @@
 
 <section class="panel">
     <h2>Workout history</h2>
+    <form method="get" class="form-grid">
+        <label>From date
+            <input type="date" name="start_date" value="{{ start_date }}">
+        </label>
+        <label>To date
+            <input type="date" name="end_date" value="{{ end_date }}">
+        </label>
+        <label>Workout type
+            <select name="workout_type">
+                <option value="">All types</option>
+                {% for kind in workout_types %}
+                <option value="{{ kind }}" {% if workout_type == kind %}selected{% endif %}>{{ kind }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <div><button type="submit">Apply filters</button> <a href="{{ url_for('workout.workouts') }}">Clear</a></div>
+    </form>
+    {% if filter_error %}<p class="flash error">{{ filter_error }}</p>{% endif %}
 
     {% for w in workouts %}
     <article class="record">
@@ -48,7 +66,7 @@
         </div>
     </article>
     {% else %}
-    <p>No workouts recorded.</p>
+    <p>{{ 'No workouts match the selected filters.' if filters_applied else 'No workouts recorded.' }}</p>
     {% endfor %}
 </section>
 
