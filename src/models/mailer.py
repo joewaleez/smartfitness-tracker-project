@@ -1,14 +1,14 @@
 import logging
-from src.models.adapters import MailerPort
 
 log = logging.getLogger("smart_health.mailer")
 
 
-class OutboxMailer(MailerPort):
-    """Recovery-message sender used for FR-05 (adapter for the 'no email service configured' deployment).
+class OutboxMailer:
+    """Recovery-message sender used for FR-05.
 
-    The message is written to the server log and kept in an in-memory outbox (app.config['MAIL_OUTBOX'])
-    that tests can inspect. A production deployment would add another MailerPort adapter that calls SMTP.
+    No external email service is configured for this course deployment, so the message is written to the
+    server log and kept in an in-memory outbox (app.config['MAIL_OUTBOX']) that tests can inspect.
+    A production deployment would replace send() with an SMTP or email-API call.
     """
 
     def __init__(self, outbox):

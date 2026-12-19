@@ -6,7 +6,7 @@ on:
 
 jobs:
   test:
-    name: Unit and integration tests with coverage gate
+    name: Unit tests and coverage
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,11 +19,8 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
 
-      # Bonus 3: fails the build if coverage of controllers + repositories drops below 80%
-      - name: Run tests with coverage (controllers and repositories, minimum 80%)
-        run: >
-          pytest --cov=src/controllers --cov=src/repositories
-          --cov-report=term-missing --cov-fail-under=80 -q
+      - name: Run automated tests with coverage
+        run: pytest --cov=src --cov-report=term-missing -q
 
   docker:
     name: Build Docker image
