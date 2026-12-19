@@ -1,0 +1,13 @@
+
+digraph G {
+ rankdir=LR; graph [fontname="Arial", labelloc="t", label="Use Case Diagram: Workout Routines", fontsize=18];
+ node [fontname="Arial"]; edge [fontname="Arial"];
+ user [shape=plaintext,label="Registered User"];
+ subgraph cluster_app { label="Smart Health & Fitness Tracker";
+ create [shape=ellipse,label="Create routine"];
+ maintain [shape=ellipse,label="View / delete routine"];
+ start [shape=ellipse,label="Start workout from routine"];
+ exercise [shape=ellipse,label="Copy routine exercises to workout"];
+ }
+ user -> create; user -> maintain; user -> start; start -> exercise [style=dashed,label="<<include>>"];
+}

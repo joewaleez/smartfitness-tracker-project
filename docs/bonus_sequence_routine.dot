@@ -1,0 +1,17 @@
+
+digraph G {
+ rankdir=TB; graph [fontname="Arial", labelloc="t", label="Sequence: Start Workout from Saved Routine", fontsize=18];
+ node [shape=box,fontname="Arial"]; edge [fontname="Arial"];
+ U [label="User"]; C [label="RoutineBlueprint"]; S [label="RoutineService"]; R [label="WorkoutRepository"]; D [label="DatabaseManager"]; V [label="Exercises View"];
+ U -> C [label="POST /routines/{id}/start"];
+ C -> S [label="start_workout(user, routine, date, duration)"];
+ S -> R [label="get_routine(user_id, routine_id)"];
+ R -> D [label="open repository session"];
+ D -> R [label="routine + exercise rows"];
+ R -> S [label="owned routine"];
+ S -> D [label="insert workout + copied exercises"];
+ D -> S [label="workout_id"];
+ S -> C [label="workout_id"];
+ C -> V [label="redirect to exercise detail"];
+ V -> U [label="HTTP response"];
+}
