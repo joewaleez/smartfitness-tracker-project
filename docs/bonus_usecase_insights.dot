@@ -1,0 +1,12 @@
+
+digraph G {
+ rankdir=LR; graph [fontname="Arial", labelloc="t", label="Use Case Diagram: Data Export and Insights", fontsize=18];
+ node [fontname="Arial"]; edge [fontname="Arial"];
+ user [shape=plaintext,label="Registered User"];
+ subgraph cluster_app { label="Smart Health & Fitness Tracker";
+ export [shape=ellipse,label="Export personal data to CSV"];
+ weekly [shape=ellipse,label="View weekly activity summary"];
+ records [shape=ellipse,label="View exercise personal records"];
+ }
+ user -> export; user -> weekly; user -> records;
+}
