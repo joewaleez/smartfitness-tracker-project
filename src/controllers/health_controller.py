@@ -1,7 +1,7 @@
 from datetime import date
 from flask import Blueprint,current_app,session,render_template,request,redirect,url_for,flash
 from src.controllers.helpers import login_required
-from src.models import health
+from src.models import health, goal
 health_bp=Blueprint("health",__name__)
 
 @health_bp.route("/weight",methods=["GET","POST"])
@@ -25,7 +25,10 @@ def water():
             flash("Water intake saved.","success"); return redirect(url_for("health.water",date=day))
         except (ValueError,TypeError) as e: flash(str(e),"error")
     total=health.water_total(p,uid,day)
-    return render_template("water.html",day=day,total=total,items=health.sleeps(p,uid)[:0])
+    water_goal=goal.active_goal(p,uid,"daily_water",day)
+    target=water_goal["target_value"] if water_goal else None
+    remaining=max(0,round(target-total)) if target is not None else None
+    return render_template("water.html",day=day,total=total,target=target,remaining=remaining)
 
 @health_bp.route("/sleep",methods=["GET","POST"])
 @login_required
