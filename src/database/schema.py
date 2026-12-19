@@ -1,6 +1,4 @@
-import sqlite3
-from contextlib import contextmanager
-from pathlib import Path
+"""SQLite schema and reference food catalogue (shared by the application and deployment/schema.sql)."""
 
 SCHEMA = """
 PRAGMA foreign_keys = ON;
@@ -57,26 +55,25 @@ CREATE TABLE IF NOT EXISTS sleep_records (
  record_id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
  sleep_date TEXT NOT NULL, bedtime TEXT NOT NULL, wake_up_time TEXT NOT NULL, duration_min INTEGER NOT NULL CHECK(duration_min>0)
 );
+CREATE TABLE IF NOT EXISTS routines (
+ routine_id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+ name TEXT NOT NULL CHECK(length(name)<=100), description TEXT CHECK(description IS NULL OR length(description)<=300),
+ share_token TEXT UNIQUE, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS routine_exercises (
+ routine_exercise_id INTEGER PRIMARY KEY AUTOINCREMENT,
+ routine_id INTEGER NOT NULL REFERENCES routines(routine_id) ON DELETE CASCADE,
+ exercise_name TEXT NOT NULL, sets INTEGER CHECK(sets IS NULL OR sets>=0),
+ repetitions INTEGER CHECK(repetitions IS NULL OR repetitions>=0),
+ distance_km REAL CHECK(distance_km IS NULL OR distance_km>=0),
+ load_kg REAL CHECK(load_kg IS NULL OR load_kg>=0)
+);
 CREATE INDEX IF NOT EXISTS idx_workouts_user_date ON workouts(user_id, workout_date);
 CREATE INDEX IF NOT EXISTS idx_weights_user_date ON weight_records(user_id, record_date);
 CREATE INDEX IF NOT EXISTS idx_water_user_date ON water_intake_records(user_id, record_date);
 CREATE INDEX IF NOT EXISTS idx_sleep_user_date ON sleep_records(user_id, sleep_date);
+CREATE INDEX IF NOT EXISTS idx_routines_user ON routines(user_id);
 """
-
-@contextmanager
-def get_db(path):
-    """Yield a connection, commit on success, roll back on error, always close."""
-    conn = sqlite3.connect(path)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    try:
-        yield conn
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
-    finally:
-        conn.close()
 
 # Reference calorie values (approximate, per serving). Used as the food catalogue for FR-12 to FR-14.
 SEED_FOODS = [
@@ -98,13 +95,8 @@ SEED_FOODS = [
     ("Almonds", 164, "28 g (about 23 nuts)"),
 ]
 
+
 def seed_food_items(db):
     """Insert the reference food catalogue once (only when the table is empty)."""
     if db.execute("SELECT COUNT(*) FROM food_items").fetchone()[0] == 0:
         db.executemany("INSERT INTO food_items(name,calories_per_serving,serving_description) VALUES(?,?,?)", SEED_FOODS)
-
-def init_db(path):
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    with get_db(path) as db:
-        db.executescript(SCHEMA)
-        seed_food_items(db)
